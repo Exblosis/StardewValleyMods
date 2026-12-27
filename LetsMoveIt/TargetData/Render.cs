@@ -68,7 +68,7 @@ namespace LetsMoveIt.TargetData
             }
             catch (System.Exception ex)
             {
-                Monitor?.Log($"Fehler beim Rendern: {ex.Message}\n{ex.StackTrace}", LogLevel.Error);
+                Monitor?.LogOnce($"Fehler beim Rendern: {ex.Message}\n{ex.StackTrace}", LogLevel.Error);
             }
         }
 

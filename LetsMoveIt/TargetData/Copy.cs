@@ -107,7 +107,7 @@ namespace LetsMoveIt.TargetData
 
         private void CopySObject(SObject sObject, GameLocation location, Vector2 tile)
         {
-            if (location.objects.ContainsKey(tile))
+            if (sObject is not Furniture && location.objects.ContainsKey(tile))
             {
                 location.objects.Remove(tile);
             }
@@ -142,7 +142,7 @@ namespace LetsMoveIt.TargetData
                         location.objects.Add(tile, sObjectCopy);
                         location.playSound("woodyStep", tile);
                     }
-                    if (sObject.heldObject.Value is not null)
+                    if (sObject is not Furniture && sObject.heldObject.Value is not null)
                     {
                         if (location.objects.TryGetValue(tile, out var obj))
                         {

@@ -63,14 +63,12 @@ namespace LetsMoveIt.TargetData
                     }
                 }
 
-                // Möbel
-                if (Config.EnableMoveObject && Config.EnableMoveFurniture)
+                // Möbel (Teppiche erst nach den Objekten, damit Objekte darauf auswählbar sind)
+                Furniture? furniture = Config.EnableMoveObject && Config.EnableMoveFurniture ? location.GetFurnitureAt(tile) : null;
+                if (furniture is not null && !furniture.isPassable())
                 {
-                    Furniture? furniture = location.GetFurnitureAt(tile);
-                    if (furniture is not null) {
-                        target.Set(furniture, furniture.Location, furniture.TileLocation);
-                        return target;
-                    }
+                    target.Set(furniture, furniture.Location, furniture.TileLocation);
+                    return target;
                 }
 
                 // Objekte
@@ -102,6 +100,13 @@ namespace LetsMoveIt.TargetData
                             return target;
                         }
                     }
+                }
+
+                // Teppiche
+                if (furniture is not null)
+                {
+                    target.Set(furniture, furniture.Location, furniture.TileLocation);
+                    return target;
                 }
 
                 // ResourceClumps

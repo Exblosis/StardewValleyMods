@@ -46,14 +46,14 @@ namespace LetsMoveIt.Menus
 
             if (IsMultiSelect)
             {
-                b.DrawString(Game1.smallFont, "From:", new Vector2(slotX + 320 + 16, slotY + 4), Game1.textColor);
+                b.DrawString(Game1.smallFont, I18n.Message("Selection.From"), new Vector2(slotX + 320 + 16, slotY + 4), Game1.textColor);
                 b.DrawString(Game1.smallFont, $"X:{Area.X} Y:{Area.Y}", new Vector2(slotX + 320 + 96, slotY + 4), Game1.textColor);
-                b.DrawString(Game1.smallFont, "To:", new Vector2(slotX + 320 + 16, slotY + namesize.Y - 4), Game1.textColor);
+                b.DrawString(Game1.smallFont, I18n.Message("Selection.To"), new Vector2(slotX + 320 + 16, slotY + namesize.Y - 4), Game1.textColor);
                 b.DrawString(Game1.smallFont, $"X:{Area.X + Area.Width - 1} Y:{Area.Y + Area.Height - 1}", new Vector2(slotX + 320 + 96, slotY + namesize.Y - 4), Game1.textColor);
             }
             else
             {
-                b.DrawString(Game1.smallFont, "Pos:", new Vector2(slotX + 320 + 16, slotY + namesize.Y / 2), Game1.textColor);
+                b.DrawString(Game1.smallFont, I18n.Message("Selection.Position"), new Vector2(slotX + 320 + 16, slotY + namesize.Y / 2), Game1.textColor);
                 b.DrawString(Game1.smallFont, $"X:{Area.X} Y:{Area.Y}", new Vector2(slotX + 320 + 96, slotY + namesize.Y / 2), Game1.textColor);
             }
         }

@@ -120,7 +120,10 @@ namespace LetsMoveIt.SelectionUtils
             else
             {
                 SingleTarget.MoveTo(Game1.currentLocation, Game1.currentCursorTile, overwriteTile);
-                Mod1.PlaySound();
+                if (SingleTarget.TargetObject is null)
+                    Mod1.PlaySound();
+                else if (SingleTarget.TargetObject is Crop)
+                    Game1.playSound("cancel"); // MoveCrop bleibt bei Fehlschlag stumm
             }
         }
         private void MultipleTargetsAction()
@@ -130,10 +133,11 @@ namespace LetsMoveIt.SelectionUtils
             GameLocation location = Game1.currentLocation;
             Vector2 offset = Game1.currentCursorTile - Area.GetPosition();
 
+            bool success = true;
             if (Config.CopyMode)
                 CopyMultipleTargets(location, offset, overwriteTile);
             else
-                MoveMultipleTargets(location, offset, overwriteTile);
+                success = MoveMultipleTargets(location, offset, overwriteTile);
 
             foreach (var targetList in MultipleTargets.Values)
                 targetList.RemoveAll(t => t.TargetObject is null);
@@ -146,7 +150,10 @@ namespace LetsMoveIt.SelectionUtils
             foreach (var key in emptyKeys)
                 MultipleTargets.Remove(key);
 
-            Mod1.PlaySound();
+            if (success)
+                Mod1.PlaySound();
+            else
+                Game1.playSound("cancel");
         }
 
         private void CopyMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
@@ -160,7 +167,8 @@ namespace LetsMoveIt.SelectionUtils
         }
 
         /// <summary>Verschiebt alle Targets, ohne dass sie sich bei Überlappung gegenseitig überschreiben.</summary>
-        private void MoveMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
+        /// <returns>Ob mindestens ein Target verschoben wurde.</returns>
+        private bool MoveMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
         {
             // Das in Bewegungsrichtung vorderste Target zuerst, damit seine Kachel frei ist, bevor das nächste nachrückt.
             // Gebäude zuletzt, weil sie TerrainFeatures unter ihrer Fläche entfernen.
@@ -173,6 +181,7 @@ namespace LetsMoveIt.SelectionUtils
 
             // Wiederholen, solange etwas verschoben wurde: Große Targets können Kacheln für andere freigeben.
             int moved;
+            bool anyMoved = false;
             do
             {
                 foreach (var t in pending)
@@ -182,8 +191,11 @@ namespace LetsMoveIt.SelectionUtils
                         t.MoveTo(location, targetTile, overwriteTile);
                 }
                 moved = pending.RemoveAll(t => t.TargetObject is null);
+                anyMoved |= moved > 0;
             }
             while (moved > 0 && pending.Count > 0);
+
+            return anyMoved;
         }
 
         public void RemoveTargetAction()

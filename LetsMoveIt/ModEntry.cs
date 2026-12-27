@@ -205,10 +205,15 @@ namespace LetsMoveIt
             if (response != "Yes")
                 return;
 
+            Target? target = Selection.CurrentSelection?.SingleTarget;
+            Building? building = target?.TargetObject as Building;
+
             Selection.CurrentSelection?.RemoveTargetAction();
-            
+
             ClearSelection();
-            Game1.playSound("trashcan");
+            // Der Abriss eines Gebäudes kann verweigert werden
+            if (building is null || !target!.TargetLocation.buildings.Contains(building))
+                Game1.playSound("trashcan");
         }
 
         private void SelectTargetAction(ButtonPressedEventArgs e)

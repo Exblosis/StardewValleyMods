@@ -394,7 +394,10 @@ namespace LetsMoveIt.TargetData
                 {
                     string indoorName = building.GetIndoorsName() ?? "IsNull";
                     if (Name == "Farmhouse" || Name == "Cabin" || indoorName.StartsWith("FarmHouse"))
+                    {
+                        Game1.playSound("cancel");
                         return;
+                    }
                     TargetLocation.buildings.Remove(building);
                     bool isBuilt = false;
                     try
