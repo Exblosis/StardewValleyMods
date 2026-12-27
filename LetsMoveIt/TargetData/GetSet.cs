@@ -244,6 +244,7 @@ namespace LetsMoveIt.TargetData
                 // Objekte
                 if (location.objects.TryGetValue(tile, out var obj))
                 {
+                    bool plantOnly = false; // Pflanze ohne Topf ausgewählt
                     if (obj is IndoorPot pot && Config.MoveCropWithoutIndoorPot)
                     {
                         if (pot.bush.Value is not null && Config.EnableMoveBush)
@@ -251,15 +252,17 @@ namespace LetsMoveIt.TargetData
                             Target target = new();
                             target.Set(pot.bush.Value, pot.bush.Value.Location, pot.bush.Value.Tile);
                             targets.Add(target);
+                            plantOnly = true;
                         }
                         if (pot.hoeDirt.Value.crop is not null && Config.EnableMoveCrop)
                         {
                             Target target = new();
                             target.Set(pot.hoeDirt.Value.crop, pot.hoeDirt.Value.crop.currentLocation, pot.hoeDirt.Value.crop.tilePosition);
                             targets.Add(target);
+                            plantOnly = true;
                         }
                     }
-                    if (Config.EnableMoveObject)
+                    if (Config.EnableMoveObject && !plantOnly)
                     {
                         bool placeableObject = obj.isPlaceable() && Config.EnableMovePlaceableObject;
                         bool spawnedObject = obj.IsSpawnedObject && Config.EnableMoveCollectibleObject;

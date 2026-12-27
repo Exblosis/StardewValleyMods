@@ -125,6 +125,11 @@ namespace LetsMoveIt.TargetData
                     location.objects.Remove(tile);
                 }
                 location.objects.Add(tile, sObject);
+                if (sObject.IsTapper())
+                {
+                    SetTreeTapped(TargetLocation, TilePosition, false);
+                    SetTreeTapped(location, tile, true);
+                }
                 if (sObject.lightSource is not null)
                 {
                     TargetLocation.removeLightSource(sObject.lightSource.Id);
@@ -167,6 +172,16 @@ namespace LetsMoveIt.TargetData
                 TargetObject = null;
                 Game1.playSound("dwop");
             }
+        }
+
+        /// <summary>Aktualisiert den Tapper-Status eines Baums, falls auf der Kachel einer steht.</summary>
+        private static void SetTreeTapped(GameLocation location, Vector2 tile, bool tapped)
+        {
+            if (!location.terrainFeatures.TryGetValue(tile, out var tf) || tf is not Tree tree)
+                return;
+
+            // Gleiche Bedingungen wie beim normalen Platzieren eines Tappers
+            tree.tapped.Value = tapped && tree.growthStage.Value >= 5 && !tree.stump.Value && tree.GetData()?.CanBeTapped() == true;
         }
 
         private void MoveTerrainFeature(TerrainFeature terrainFeature, GameLocation location, Vector2 tile)

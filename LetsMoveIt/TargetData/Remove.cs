@@ -120,6 +120,8 @@ namespace LetsMoveIt.TargetData
             else if (TargetLocation.objects.TryGetValue(TilePosition, out var current) && current == sObject)
             {
                 TargetLocation.objects.Remove(TilePosition);
+                if (sObject.IsTapper())
+                    SetTreeTapped(TargetLocation, TilePosition, false);
             }
             TargetObject = null;
         }

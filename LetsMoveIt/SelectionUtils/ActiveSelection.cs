@@ -107,7 +107,7 @@ namespace LetsMoveIt.SelectionUtils
         {
             bool overwriteTile = Config.OverwriteKey.IsDown();
 
-            if (SingleTarget!.IsOccupied(Game1.currentLocation, Game1.currentCursorTile) && !overwriteTile)
+            if (SingleTarget!.IsOccupied(Game1.currentLocation, Game1.currentCursorTile, ignoreSelf: !Config.CopyMode) && !overwriteTile)
             {
                 Game1.playSound("cancel");
                 return;
@@ -178,7 +178,7 @@ namespace LetsMoveIt.SelectionUtils
                 foreach (var t in pending)
                 {
                     Vector2 targetTile = t.TilePosition + offset;
-                    if (overwriteTile || !t.IsOccupied(location, targetTile))
+                    if (overwriteTile || !t.IsOccupied(location, targetTile, ignoreSelf: true))
                         t.MoveTo(location, targetTile, overwriteTile);
                 }
                 moved = pending.RemoveAll(t => t.TargetObject is null);

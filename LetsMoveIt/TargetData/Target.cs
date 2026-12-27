@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using SObject = StardewValley.Object;
@@ -41,7 +41,11 @@ namespace LetsMoveIt.TargetData
             Monitor = monitor ?? throw new ArgumentNullException(nameof(monitor));
         }
 
-        public bool IsOccupied(GameLocation location, Vector2 tile)
+        /// <summary>Prüft, ob das Target auf der Kachel nicht platziert werden kann.</summary>
+        /// <param name="location">Die Ziel-Location.</param>
+        /// <param name="tile">Die Ziel-Kachel.</param>
+        /// <param name="ignoreSelf">Die aktuell vom Target selbst belegten Kacheln als frei behandeln (beim Verschieben).</param>
+        public bool IsOccupied(GameLocation location, Vector2 tile, bool ignoreSelf = false)
         {
             if (location == null)
                 throw new ArgumentNullException(nameof(location));
@@ -53,21 +57,42 @@ namespace LetsMoveIt.TargetData
                     if (!location.isTileOnMap(t))
                         return true;
 
+                    if (ignoreSelf && IsOwnTile(location, t))
+                        continue;
+
                     if (IsTileOccupied(location, t))
                         return true;
                 }
-                return BoundingBoxTile.Any(t => IsTileOccupied(location, t));
             }
             else
             {
                 if (!location.isTileOnMap(tile))
                     return true;
 
+                if (ignoreSelf && IsOwnTile(location, tile))
+                    return false;
+
                 if (IsTileOccupied(location, tile))
                     return true;
             }
             
             return false;
+        }
+
+        /// <summary>Ob die Kachel aktuell vom Target selbst belegt ist. Nur für Targets, die mehrere Kacheln groß sein können.</summary>
+        private bool IsOwnTile(GameLocation location, Vector2 tile)
+        {
+            if (location != TargetLocation)
+                return false;
+
+            return TargetObject switch
+            {
+                ResourceClump resourceClump => resourceClump.occupiesTile((int)tile.X, (int)tile.Y),
+                LargeTerrainFeature largeTerrainFeature => location.largeTerrainFeatures.Contains(largeTerrainFeature)
+                    && largeTerrainFeature.getBoundingBox().Intersects(new Rectangle((int)tile.X * 64, (int)tile.Y * 64, 64, 64)),
+                Building building => building.occupiesTile(tile),
+                _ => false
+            };
         }
 
         private bool IsTileOccupied(GameLocation location, Vector2 tile)
