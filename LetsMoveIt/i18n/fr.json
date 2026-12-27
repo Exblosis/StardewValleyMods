@@ -65,5 +65,8 @@
     "message.NotImplemented": "Pas implémenté !",
     "message.Info.Cancel": "annuler",
     "message.Info.Force": "forcer",
-    "message.Info.Remove": "retirer"
+    "message.Info.Remove": "retirer",
+    "message.Selection.From": "De :",
+    "message.Selection.To": "À :",
+    "message.Selection.Position": "Pos. :"
 }

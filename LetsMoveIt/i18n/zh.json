@@ -65,5 +65,8 @@
     "message.NotImplemented": "未能执行！",
     "message.Info.Cancel": "取消",
     "message.Info.Force": "强制",
-    "message.Info.Remove": "删除"
+    "message.Info.Remove": "删除",
+    "message.Selection.From": "从:",
+    "message.Selection.To": "到:",
+    "message.Selection.Position": "位置:"
 }

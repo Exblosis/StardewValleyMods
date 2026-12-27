@@ -65,5 +65,8 @@
     "message.NotImplemented": "Не реализовано!",
     "message.Info.Cancel": "для отмены",
     "message.Info.Force": "для принудительного выполнения",
-    "message.Info.Remove": "для удаления"
+    "message.Info.Remove": "для удаления",
+    "message.Selection.From": "От:",
+    "message.Selection.To": "До:",
+    "message.Selection.Position": "Поз.:"
 }

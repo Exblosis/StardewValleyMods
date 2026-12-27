@@ -65,5 +65,8 @@
     "message.NotImplemented": "구현되지 않았습니다!",
     "message.Info.Cancel": "취소",
     "message.Info.Force": "강제 실행",
-    "message.Info.Remove": "제거"
+    "message.Info.Remove": "제거",
+    "message.Selection.From": "시작:",
+    "message.Selection.To": "끝:",
+    "message.Selection.Position": "위치:"
 }
