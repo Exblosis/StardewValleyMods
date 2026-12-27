@@ -112,7 +112,7 @@ namespace LetsMoveIt
         {
             return
             [
-            new Response("Yes", Game1.content.LoadString("Strings\\Lexicon:QuestionDialogue_Yes")).SetHotKey(Keys.Y).SetHotKey(Keys.Enter),
+            new Response("Yes", Game1.content.LoadString("Strings\\Lexicon:QuestionDialogue_Yes")).SetHotKey(Keys.Y).SetHotKey(Keys.Enter), // Both Keys Y and Enter will select Yes
             new Response("No", Game1.content.LoadString("Strings\\Lexicon:QuestionDialogue_No")).SetHotKey(Keys.Escape)
             ];
         }

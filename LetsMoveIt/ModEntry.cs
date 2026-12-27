@@ -31,9 +31,6 @@ namespace LetsMoveIt
             Target.Init(Monitor);
             //Selection.Init(helper.Data);
 
-            if (!Config.ModEnabled)
-                return;
-            
             helper.Events.GameLoop.GameLaunched += OnGameLaunched;
             helper.Events.GameLoop.SaveLoaded += OnSaveLoaded;
             helper.Events.Display.MenuChanged += OnMenuChanged;
@@ -160,7 +157,7 @@ namespace LetsMoveIt
             if (Config.MoveKey.GetState() == SButtonState.Released)
             {
                 Select = false;
-                if (Config.ModKey.IsDown() && Config.MultiSelect)
+                if (Config.ModEnabled && Config.ModKey.IsDown() && Config.MultiSelect)
                 {
                     Selection.TrySelect(Game1.currentLocation, SelectedArea, true);
                 }
@@ -254,6 +251,8 @@ namespace LetsMoveIt
         private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
         {
             ClearSelection();
+            // Verlauf enthält GameLocations des vorherigen Spielstands
+            Selection.ClearSelections();
         }
 
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)

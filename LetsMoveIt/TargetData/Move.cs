@@ -373,7 +373,18 @@ namespace LetsMoveIt.TargetData
                     if (Name == "Farmhouse" || Name == "Cabin" || indoorName.StartsWith("FarmHouse"))
                         return;
                     TargetLocation.buildings.Remove(building);
-                    if (location.buildStructure(building, tile - TileOffset, Game1.player, overwriteTile))
+                    bool isBuilt = false;
+                    try
+                    {
+                        isBuilt = location.buildStructure(building, tile - TileOffset, Game1.player, overwriteTile);
+                    }
+                    finally
+                    {
+                        // Bei Fehlschlag zurück in die alte Location, sonst geht das Gebäude verloren
+                        if (!isBuilt && !location.buildings.Contains(building))
+                            TargetLocation.buildings.Add(building);
+                    }
+                    if (isBuilt)
                     {
                         if (building is ShippingBin shippingBin)
                         {

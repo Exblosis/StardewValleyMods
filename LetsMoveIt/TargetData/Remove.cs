@@ -116,7 +116,11 @@ namespace LetsMoveIt.TargetData
                 furniture.removeLights();
                 TargetLocation.furniture.Remove(furniture);
             }
-            TargetLocation.objects.Remove(TilePosition);
+            // Nur das ausgewählte Objekt entfernen, nicht ein anderes auf derselben Kachel (z.B. Truhe auf Teppich)
+            else if (TargetLocation.objects.TryGetValue(TilePosition, out var current) && current == sObject)
+            {
+                TargetLocation.objects.Remove(TilePosition);
+            }
             TargetObject = null;
         }
 
