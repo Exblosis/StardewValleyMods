@@ -94,7 +94,13 @@ namespace LetsMoveIt.TargetData
             farmAnimalCopy.Name = Dialogue.randomName();
             farmAnimalCopy.displayName = farmAnimalCopy.Name;
             animalHouse.adoptAnimal(farmAnimalCopy);
-            location.animals.TryAdd(farmAnimalCopy.myID.Value, farmAnimalCopy);
+            if (location != animalHouse)
+            {
+                // adoptAnimal setzt das Tier in den Stall, es darf aber nur in einer Location gleichzeitig sein
+                animalHouse.animals.Remove(farmAnimalCopy.myID.Value);
+                location.animals.TryAdd(farmAnimalCopy.myID.Value, farmAnimalCopy);
+                farmAnimalCopy.currentLocation = location;
+            }
             farmAnimalCopy.Position = (Game1.getMousePosition() + new Point(Game1.viewport.Location.X - 32, Game1.viewport.Location.Y - 32)).ToVector2();
             farmAnimalCopy.makeSound();
         }
@@ -332,8 +338,8 @@ namespace LetsMoveIt.TargetData
                             if (warp.TargetName == TargetLocation.NameOrUniqueName)
                             {
                                 warp.TargetName = location.NameOrUniqueName;
-                                warp.TargetX = building.humanDoor.X + building.tileX.Value;
-                                warp.TargetY = building.humanDoor.Y + building.tileY.Value + 1;
+                                warp.TargetX = buildingCopy.humanDoor.X + buildingCopy.tileX.Value;
+                                warp.TargetY = buildingCopy.humanDoor.Y + buildingCopy.tileY.Value + 1;
                             }
                         }
                     }

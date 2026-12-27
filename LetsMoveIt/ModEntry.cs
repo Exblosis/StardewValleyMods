@@ -156,8 +156,9 @@ namespace LetsMoveIt
         {
             if (Config.MoveKey.GetState() == SButtonState.Released)
             {
+                bool wasSelecting = Select;
                 Select = false;
-                if (Config.ModEnabled && Config.ModKey.IsDown() && Config.MultiSelect)
+                if (wasSelecting && Config.ModEnabled && Config.ModKey.IsDown() && Config.MultiSelect)
                 {
                     Selection.TrySelect(Game1.currentLocation, SelectedArea, true);
                 }

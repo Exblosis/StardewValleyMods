@@ -100,6 +100,7 @@ namespace LetsMoveIt.TargetData
                 }
                 TargetLocation.animals.Remove(farmAnimal.myID.Value);
                 location.animals.TryAdd(farmAnimal.myID.Value, farmAnimal);
+                farmAnimal.currentLocation = location;
                 if (location is AnimalHouse currentHouse && !currentHouse.isFull() && location.Map.Id.Contains(farmAnimal.buildingTypeILiveIn.Value) && location.NameOrUniqueName != farmAnimal.home?.GetIndoors().NameOrUniqueName)
                 {
                     if (farmAnimal.home?.GetIndoors() is AnimalHouse animalHouse)
@@ -107,6 +108,7 @@ namespace LetsMoveIt.TargetData
                         animalHouse.animalsThatLiveHere.Remove(farmAnimal.myID.Value);
                     }
                     currentHouse.animalsThatLiveHere.Add(farmAnimal.myID.Value);
+                    farmAnimal.homeInterior = currentHouse;
                 }
             }
             farmAnimal.Position = (Game1.getMousePosition() + new Point(Game1.viewport.Location.X - 32, Game1.viewport.Location.Y - 32)).ToVector2();
