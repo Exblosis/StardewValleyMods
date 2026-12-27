@@ -3,6 +3,7 @@ using System.Linq;
 using LetsMoveIt.TargetData;
 using Microsoft.Xna.Framework;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.Extensions;
 using static LetsMoveIt.ConfigUtils;
 
@@ -126,36 +127,16 @@ namespace LetsMoveIt.SelectionUtils
         {
             bool overwriteTile = Config.OverwriteKey.IsDown();
 
+            GameLocation location = Game1.currentLocation;
+            Vector2 offset = Game1.currentCursorTile - Area.GetPosition();
+
+            if (Config.CopyMode)
+                CopyMultipleTargets(location, offset, overwriteTile);
+            else
+                MoveMultipleTargets(location, offset, overwriteTile);
+
             foreach (var targetList in MultipleTargets.Values)
-            {
-                var toRemove = new List<Target>();
-
-                foreach (var t in targetList)
-                {
-                    if (t.TargetObject is null)
-                        continue;
-
-                    Vector2 targetTile = Game1.currentCursorTile + (t.TilePosition - Area.GetPosition());
-
-                    if (t.IsOccupied(Game1.currentLocation, targetTile) && !overwriteTile)
-                        continue;
-
-                    if (Config.CopyMode)
-                    {
-                        t.CopyTo(Game1.currentLocation, targetTile, overwriteTile);
-                    }
-                    else
-                    {
-                        t.MoveTo(Game1.currentLocation, targetTile, overwriteTile);
-                    }
-
-                    if (t.TargetObject is null)
-                        toRemove.Add(t);
-                }
-
-                foreach (var t in toRemove)
-                    targetList.Remove(t);
-            }
+                targetList.RemoveAll(t => t.TargetObject is null);
 
             var emptyKeys = MultipleTargets
                 .Where(pair => pair.Value.Count == 0)
@@ -166,6 +147,43 @@ namespace LetsMoveIt.SelectionUtils
                 MultipleTargets.Remove(key);
 
             Mod1.PlaySound();
+        }
+
+        private void CopyMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
+        {
+            foreach (var t in MultipleTargets.Values.SelectMany(list => list))
+            {
+                Vector2 targetTile = t.TilePosition + offset;
+                if (overwriteTile || !t.IsOccupied(location, targetTile))
+                    t.CopyTo(location, targetTile, overwriteTile);
+            }
+        }
+
+        /// <summary>Verschiebt alle Targets, ohne dass sie sich bei Überlappung gegenseitig überschreiben.</summary>
+        private void MoveMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
+        {
+            // Das in Bewegungsrichtung vorderste Target zuerst, damit seine Kachel frei ist, bevor das nächste nachrückt.
+            // Gebäude zuletzt, weil sie TerrainFeatures unter ihrer Fläche entfernen.
+            // Die Sortierung ist stabil: Auf derselben Kachel bleibt die Reihenfolge erhalten (z.B. Boden vor Objekt).
+            List<Target> pending = MultipleTargets.Values
+                .SelectMany(list => list)
+                .OrderBy(t => t.TargetObject is Building)
+                .ThenByDescending(t => Vector2.Dot(t.TilePosition, offset))
+                .ToList();
+
+            // Wiederholen, solange etwas verschoben wurde: Große Targets können Kacheln für andere freigeben.
+            int moved;
+            do
+            {
+                foreach (var t in pending)
+                {
+                    Vector2 targetTile = t.TilePosition + offset;
+                    if (overwriteTile || !t.IsOccupied(location, targetTile))
+                        t.MoveTo(location, targetTile, overwriteTile);
+                }
+                moved = pending.RemoveAll(t => t.TargetObject is null);
+            }
+            while (moved > 0 && pending.Count > 0);
         }
 
         public void RemoveTargetAction()

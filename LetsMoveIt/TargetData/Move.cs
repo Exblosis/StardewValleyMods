@@ -179,11 +179,11 @@ namespace LetsMoveIt.TargetData
                         return;
                     }
                 }
-                if (TargetLocation.objects.TryGetValue(TilePosition, out var obj1) && obj1 is IndoorPot pot1 && pot1.bush.Value is not null)
+                if (TargetLocation.objects.TryGetValue(TilePosition, out var obj1) && obj1 is IndoorPot pot1 && pot1.bush.Value == bush)
                 {
                     pot1.bush.Value = null;
                 }
-                else if (TargetLocation.terrainFeatures.ContainsKey(TilePosition))
+                else if (TargetLocation.terrainFeatures.TryGetValue(TilePosition, out var currentBush) && currentBush == bush)
                 {
                     TargetLocation.terrainFeatures.Remove(TilePosition);
                 }
@@ -240,7 +240,7 @@ namespace LetsMoveIt.TargetData
                     Game1.playSound("dwop");
                 }
             }
-            else if (TargetLocation.terrainFeatures.ContainsKey(TilePosition))
+            else if (TargetLocation.terrainFeatures.TryGetValue(TilePosition, out var current) && current == terrainFeature)
             {
                 TargetLocation.terrainFeatures.Remove(TilePosition);
                 if (location.terrainFeatures.ContainsKey(tile))
@@ -270,6 +270,12 @@ namespace LetsMoveIt.TargetData
                     hoeDirt.crop?.updateDrawMath(tile);
                 }
                 TargetObject = null;
+            }
+            else
+            {
+                // Das ausgewählte TerrainFeature liegt nicht mehr an seiner alten Position
+                TargetObject = null;
+                Game1.playSound("dwop");
             }
         }
 
