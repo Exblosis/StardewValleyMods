@@ -1,7 +1,7 @@
 ﻿{
   "Name": "Let's Move It",
   "Author": "Exblosis",
-  "Version": "0.7.1",
+  "Version": "0.7.2",
   "Description": "Move everything with the press of a button.",
   "UniqueID": "Exblosis.LetsMoveIt",
   "EntryDll": "LetsMoveIt.dll",

@@ -115,7 +115,7 @@ namespace LetsMoveIt.TargetData
 
         private void MoveSObject(SObject sObject, GameLocation location, Vector2 tile)
         {
-            if (TargetLocation.objects.ContainsKey(TilePosition))
+            if (TargetLocation.objects.TryGetValue(TilePosition, out var sObj) && sObj == sObject)
             {
                 TargetLocation.objects.Remove(TilePosition);
                 if (location.objects.ContainsKey(tile))
@@ -277,20 +277,20 @@ namespace LetsMoveIt.TargetData
         {
             if (location.isCropAtTile((int)tile.X, (int)tile.Y) || !location.isTileHoeDirt(tile))
             {
-                Game1.playSound("cancel");
+                //Game1.playSound("cancel");
                 return;
             }
             if (location.objects.TryGetValue(tile, out var isPot) && isPot is IndoorPot pot)
             {
                 if (pot.bush.Value is not null || pot.hoeDirt.Value.crop is not null)
                 {
-                    Game1.playSound("cancel");
+                    //Game1.playSound("cancel");
                     return;
                 }
             }
             if (TargetLocation.objects.TryGetValue(TilePosition, out var oldPot))
             {
-                if (oldPot is IndoorPot pot1 && pot1.hoeDirt.Value.crop is not null)
+                if (oldPot is IndoorPot pot1 && pot1.hoeDirt.Value.crop == crop)
                 {
                     pot1.hoeDirt.Value.crop = null;
                 }
@@ -303,7 +303,7 @@ namespace LetsMoveIt.TargetData
             }
             else if (TargetLocation.terrainFeatures.TryGetValue(TilePosition, out var oldHoeDirt))
             {
-                if (oldHoeDirt is HoeDirt hoeDirt && hoeDirt.crop is not null)
+                if (oldHoeDirt is HoeDirt hoeDirt && hoeDirt.crop == crop)
                 {
                     hoeDirt.crop = null;
                 }

@@ -72,24 +72,29 @@ namespace LetsMoveIt.TargetData
 
         private bool IsTileOccupied(GameLocation location, Vector2 tile)
         {
-            bool passable = location.isTilePassable(tile);
+            //bool passable = location.isTilePassable(tile);
             bool hoeDirt = location.isTileHoeDirt(tile);
-            bool hasCrop = location.isCropAtTile((int)tile.X, (int)tile.Y);
-            bool blockedBy = location.IsTileBlockedBy(tile, ignorePassables: CollisionMask.All);
+            //bool hasCrop = location.isCropAtTile((int)tile.X, (int)tile.Y);
+            bool blockedBy = location.IsTileBlockedBy(tile);
 
             if (TargetObject is Furniture furniture)
                 return !furniture.canBePlacedHere(location, tile);
 
-            if (!passable || hoeDirt || hasCrop || blockedBy)
+            if (blockedBy)
             {
                 if (TargetObject is Crop && hoeDirt)
                     return false;
 
-                if (TargetObject is SObject sObject && sObject.IsTapper())
+                if (TargetObject is SObject sObject)
                 {
-                    if (location.terrainFeatures.TryGetValue(tile, out var tf) && tf is Tree)
+                    if (sObject.IsTapper() && location.terrainFeatures.TryGetValue(tile, out var tf) && tf is Tree)
+                    {
+                        if (location.IsTileBlockedBy(tile, CollisionMask.Objects))
+                            return true;
                         return false;
-                    return true;
+                    }
+                    if (!location.IsTileBlockedBy(tile, ignorePassables: CollisionMask.Flooring))
+                        return false;
                 }
 
                 return true;
