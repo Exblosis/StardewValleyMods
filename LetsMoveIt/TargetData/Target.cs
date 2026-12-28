@@ -191,7 +191,6 @@ namespace LetsMoveIt.TargetData
                             return true;
                         return false;
                     }
-                    // Bodenplatten und Teppiche blockieren keine Objekte
                     if (!location.IsTileBlockedBy(tile, ignorePassables: CollisionMask.Flooring | CollisionMask.Furniture))
                         return false;
                 }

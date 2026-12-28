@@ -180,7 +180,6 @@ namespace LetsMoveIt.TargetData
             if (!location.terrainFeatures.TryGetValue(tile, out var tf) || tf is not Tree tree)
                 return;
 
-            // Gleiche Bedingungen wie beim normalen Platzieren eines Tappers
             tree.tapped.Value = tapped && tree.growthStage.Value >= 5 && !tree.stump.Value && tree.GetData()?.CanBeTapped() == true;
         }
 
@@ -290,7 +289,6 @@ namespace LetsMoveIt.TargetData
             }
             else
             {
-                // Das ausgewählte TerrainFeature liegt nicht mehr an seiner alten Position
                 TargetObject = null;
                 Game1.playSound("dwop");
             }

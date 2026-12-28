@@ -35,7 +35,6 @@ namespace LetsMoveIt.SelectionUtils
 
         public static bool TrySelect(AreaSelection selectedArea, out ActiveSelection selection)
         {
-            // Reaktivierung: nie erneut in die History schreiben
             return TrySelect(selectedArea.Location, selectedArea.Area, selectedArea.IsMultiSelect, out selection, withEntity: false, recordHistory: false);
         }
 
@@ -123,7 +122,7 @@ namespace LetsMoveIt.SelectionUtils
                 if (SingleTarget.TargetObject is null)
                     Mod1.PlaySound();
                 else if (SingleTarget.TargetObject is Crop)
-                    Game1.playSound("cancel"); // MoveCrop bleibt bei Fehlschlag stumm
+                    Game1.playSound("cancel");
             }
         }
         private void MultipleTargetsAction()

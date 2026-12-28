@@ -96,7 +96,6 @@ namespace LetsMoveIt.TargetData
             animalHouse.adoptAnimal(farmAnimalCopy);
             if (location != animalHouse)
             {
-                // adoptAnimal setzt das Tier in den Stall, es darf aber nur in einer Location gleichzeitig sein
                 animalHouse.animals.Remove(farmAnimalCopy.myID.Value);
                 location.animals.TryAdd(farmAnimalCopy.myID.Value, farmAnimalCopy);
                 farmAnimalCopy.currentLocation = location;

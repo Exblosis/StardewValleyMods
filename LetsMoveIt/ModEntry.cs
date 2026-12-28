@@ -257,7 +257,6 @@ namespace LetsMoveIt
         private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
         {
             ClearSelection();
-            // Verlauf enthält GameLocations des vorherigen Spielstands
             Selection.ClearSelections();
         }
 
