@@ -6,6 +6,7 @@ using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
+using xTile.Tiles;
 using SObject = StardewValley.Object;
 
 namespace LetsMoveIt.TargetData
@@ -100,9 +101,15 @@ namespace LetsMoveIt.TargetData
 
                 if (TargetObject is Furniture furniture)
                 {
-                    CollisionMask collision = CollisionMask.All - CollisionMask.Furniture - CollisionMask.Objects;
-                    if (!furniture.isGroundFurniture() && location.IsTileBlockedBy(tile, collision))
-                        return false;
+                    if (!furniture.isGroundFurniture())
+                    {
+                        Vector2 t = tile;
+                        t.Y = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
+                        if (!location.IsTileBlockedBy(t, CollisionMask.LocationSpecific | CollisionMask.Flooring | CollisionMask.Objects))
+                        {
+                            return false;
+                        }
+                    }
                     if (furniture.isPassable() && !location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.TerrainFeatures | CollisionMask.Flooring))
                         return false;
                 }
