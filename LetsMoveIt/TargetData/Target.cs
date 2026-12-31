@@ -103,9 +103,8 @@ namespace LetsMoveIt.TargetData
                 {
                     if (!furniture.isGroundFurniture())
                     {
-                        Vector2 t = tile;
-                        t.Y = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
-                        if (!location.IsTileBlockedBy(t, CollisionMask.LocationSpecific | CollisionMask.Flooring | CollisionMask.Objects))
+                        tile.Y = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
+                        if (!location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.Flooring | CollisionMask.Objects))
                         {
                             return false;
                         }

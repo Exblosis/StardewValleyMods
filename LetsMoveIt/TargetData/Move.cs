@@ -380,6 +380,7 @@ namespace LetsMoveIt.TargetData
                         {
                             Game1.getFarm().greenhouseMoved.Value = true;
                         }
+                        building.performActionOnUpgrade(location);
                         building.performActionOnBuildingPlacement();
                         TargetObject = null;
                     }
@@ -404,7 +405,6 @@ namespace LetsMoveIt.TargetData
                     }
                     finally
                     {
-                        // Bei Fehlschlag zurück in die alte Location, sonst geht das Gebäude verloren
                         if (!isBuilt && !location.buildings.Contains(building))
                             TargetLocation.buildings.Add(building);
                     }

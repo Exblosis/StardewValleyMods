@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using LetsMoveIt.TargetData;
-using Microsoft.VisualBasic;
 using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.Buildings;
@@ -166,20 +165,17 @@ namespace LetsMoveIt.SelectionUtils
             }
         }
 
-        /// <summary>Verschiebt alle Targets, ohne dass sie sich bei Überlappung gegenseitig überschreiben.</summary>
+        /// <summary>Verschiebt alle Targets, ohne gegenseitigs überschreiben.</summary>
         /// <returns>Ob mindestens ein Target verschoben wurde.</returns>
         private bool MoveMultipleTargets(GameLocation location, Vector2 offset, bool overwriteTile)
         {
-            // Das in Bewegungsrichtung vorderste Target zuerst, damit seine Kachel frei ist, bevor das nächste nachrückt.
-            // Gebäude zuletzt, weil sie TerrainFeatures unter ihrer Fläche entfernen.
-            // Die Sortierung ist stabil: Auf derselben Kachel bleibt die Reihenfolge erhalten (z.B. Boden vor Objekt).
+            // In Bewegungsrichtung, Gebäude zuletzt
             List<Target> pending = MultipleTargets.Values
                 .SelectMany(list => list)
                 .OrderBy(t => t.TargetObject is Building)
                 .ThenByDescending(t => Vector2.Dot(t.TilePosition, offset))
                 .ToList();
 
-            // Wiederholen, solange etwas verschoben wurde: Große Targets können Kacheln für andere freigeben.
             int moved;
             bool anyMoved = false;
             do
