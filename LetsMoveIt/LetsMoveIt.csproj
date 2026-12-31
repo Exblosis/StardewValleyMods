@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.7.2</Version>
+    <Version>0.7.3</Version>
   <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
   <ItemGroup>

@@ -206,13 +206,13 @@ namespace LetsMoveIt
                 return;
 
             Target? target = Selection.CurrentSelection?.SingleTarget;
-            Building? building = target?.TargetObject as Building;
+            bool noSound = target?.TargetObject is Building or Farmer;
 
             Selection.CurrentSelection?.RemoveTargetAction();
 
             ClearSelection();
-            // Der Abriss eines Gebäudes kann verweigert werden
-            if (building is null || !target!.TargetLocation.buildings.Contains(building))
+
+            if (!noSound)
                 Game1.playSound("trashcan");
         }
 

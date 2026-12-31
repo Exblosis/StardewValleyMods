@@ -6,6 +6,7 @@ using StardewValley.Locations;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using static LetsMoveIt.ConfigUtils;
+using static StardewValley.Minigames.TargetGame;
 
 namespace LetsMoveIt.TargetData
 {
@@ -63,14 +64,6 @@ namespace LetsMoveIt.TargetData
                     }
                 }
 
-                // Möbel (Teppiche erst nach den Objekten, damit Objekte darauf auswählbar sind)
-                Furniture? furniture = Config.EnableMoveObject && Config.EnableMoveFurniture ? location.GetFurnitureAt(tile) : null;
-                if (furniture is not null && !furniture.isPassable())
-                {
-                    target.Set(furniture, furniture.Location, furniture.TileLocation);
-                    return target;
-                }
-
                 // Objekte
                 if (location.objects.TryGetValue(tile, out var obj))
                 {
@@ -102,11 +95,15 @@ namespace LetsMoveIt.TargetData
                     }
                 }
 
-                // Teppiche
-                if (furniture is not null)
+                // Möbel
+                if (Config.EnableMoveObject && Config.EnableMoveFurniture)
                 {
-                    target.Set(furniture, furniture.Location, furniture.TileLocation);
-                    return target;
+                    Furniture? furniture = location.GetFurnitureAt(tile);
+                    if (furniture is not null)
+                    {
+                        target.Set(furniture, furniture.Location, furniture.TileLocation);
+                        return target;
+                    }
                 }
 
                 // ResourceClumps
@@ -234,18 +231,6 @@ namespace LetsMoveIt.TargetData
                     }
                 }
 
-                // Möbel
-                if (Config.EnableMoveObject && Config.EnableMoveFurniture)
-                {
-                    Furniture? furniture = location.GetFurnitureAt(tile);
-                    if (furniture is not null)
-                    {
-                        Target target = new();
-                        target.Set(furniture, furniture.Location, furniture.TileLocation);
-                        targets.Add(target);
-                    }
-                }
-
                 // Objekte
                 if (location.objects.TryGetValue(tile, out var obj))
                 {
@@ -278,6 +263,18 @@ namespace LetsMoveIt.TargetData
                             target.Set(obj, obj.Location, obj.TileLocation);
                             targets.Add(target);
                         }
+                    }
+                }
+
+                // Möbel
+                if (Config.EnableMoveObject && Config.EnableMoveFurniture)
+                {
+                    Furniture? furniture = location.GetFurnitureAt(tile);
+                    if (furniture is not null)
+                    {
+                        Target target = new();
+                        target.Set(furniture, furniture.Location, furniture.TileLocation);
+                        targets.Add(target);
                     }
                 }
 
