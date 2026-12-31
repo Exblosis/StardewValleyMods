@@ -7,6 +7,7 @@ using StardewValley.Buildings;
 using StardewValley.Extensions;
 using StardewValley.GameData.Buildings;
 using StardewValley.Locations;
+using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using SObject = StardewValley.Object;
 
@@ -90,18 +91,29 @@ namespace LetsMoveIt.TargetData
 
         private void RenderSObject(SpriteBatch spriteBatch, SObject sObject, GameLocation location, Vector2 tile)
         {
-            //if (sObject is Furniture furniture)
-            //{
-            //    BoundingBoxTile.Clear();
-            //    var f = furniture.GetBoundingBox();
-            //    for (int x_offset = 0; x_offset < f.Width / 64; x_offset++)
-            //    {
-            //        for (int y_offset = 0; y_offset < f.Height / 64; y_offset++)
-            //        {
-            //            BoundingBoxTile.Add(tile + new Vector2(x_offset, y_offset));
-            //        }
-            //    }
-            //}
+            if (sObject is Furniture furniture)
+            {
+                BoundingBoxTile.Clear();
+                for (int x_offset = 0; x_offset < furniture.getTilesWide(); x_offset++)
+                {
+                    for (int y_offset = 0; y_offset < furniture.getTilesHigh(); y_offset++)
+                    {
+                        Vector2 drawTile = tile + new Vector2(x_offset, y_offset);
+                        BoundingBoxTile.Add(drawTile);
+                        int redTileIndex = 0;
+                        if (IsTileOccupied(location, drawTile, true))
+                            redTileIndex++;
+                        spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64, y_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
+                    }
+                }
+            }
+            else
+            {
+                int redTileIndex = 0;
+                if (IsTileOccupied(location, tile, true))
+                    redTileIndex++;
+                spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
+            }
             sObject.draw(spriteBatch, (int)tile.X, (int)tile.Y, 0.6f);
         }
 
@@ -113,19 +125,17 @@ namespace LetsMoveIt.TargetData
             {
                 for (int y_offset = 0; y_offset < rc.Height / 64; y_offset++)
                 {
-                    BoundingBoxTile.Add(tile + new Vector2(x_offset, y_offset));
+                    Vector2 drawTile = tile + new Vector2(x_offset, y_offset);
+                    BoundingBoxTile.Add(drawTile);
+                    int redTileIndex = 0;
+                    if (IsTileOccupied(location, drawTile, true))
+                        redTileIndex++;
+                    spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64, y_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
                 }
             }
             if (TargetObject is GiantCrop giantCrop)
             {
                 var data = giantCrop.GetData();
-                for (int x_offset = 0; x_offset < data.TileSize.X; x_offset++)
-                {
-                    for (int y_offset = 0; y_offset < data.TileSize.Y; y_offset++)
-                    {
-                        spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64, y_offset * 64), new Rectangle(194, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
-                    }
-                }
                 Texture2D texture = LoadTextureCached(data.Texture);
                 spriteBatch.Draw(texture, tile.ToLocal(y: -64), new Rectangle(data.TexturePosition.X, data.TexturePosition.Y, 16 * data.TileSize.X, 16 * (data.TileSize.Y + 1)), Color.White * 0.6f, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
             }
@@ -146,8 +156,12 @@ namespace LetsMoveIt.TargetData
             var tf = terrainFeature.getBoundingBox();
             for (int x_offset = 0; x_offset < tf.Width / 64; x_offset++)
             {
-                BoundingBoxTile.Add(tile + new Vector2(x_offset, 0));
-                spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64), new Rectangle(194, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
+                Vector2 drawTile = tile + new Vector2(x_offset, 0);
+                BoundingBoxTile.Add(drawTile);
+                int redTileIndex = 0;
+                if (IsTileOccupied(location, drawTile, true))
+                    redTileIndex++;
+                spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
             }
             if (TargetObject is Bush bush)
             {

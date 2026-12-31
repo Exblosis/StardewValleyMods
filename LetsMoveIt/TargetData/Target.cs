@@ -54,24 +54,12 @@ namespace LetsMoveIt.TargetData
             {
                 foreach (var t in BoundingBoxTile)
                 {
-                    if (!location.isTileOnMap(t))
-                        return true;
-
-                    if (ignoreSelf && IsOwnTile(location, t))
-                        continue;
-
                     if (IsTileOccupied(location, t, ignoreSelf))
                         return true;
                 }
             }
             else
             {
-                if (!location.isTileOnMap(tile))
-                    return true;
-
-                if (ignoreSelf && IsOwnTile(location, tile))
-                    return false;
-
                 if (IsTileOccupied(location, tile, ignoreSelf))
                     return true;
             }
@@ -87,91 +75,37 @@ namespace LetsMoveIt.TargetData
 
             return TargetObject switch
             {
+                Furniture furniture => furniture.GetBoundingBox().Intersects(new Rectangle((int)tile.X * 64, (int)tile.Y * 64, 64, 64)),
                 ResourceClump resourceClump => resourceClump.occupiesTile((int)tile.X, (int)tile.Y),
-                LargeTerrainFeature largeTerrainFeature => location.largeTerrainFeatures.Contains(largeTerrainFeature) && largeTerrainFeature.getBoundingBox().Intersects(new Rectangle((int)tile.X * 64, (int)tile.Y * 64, 64, 64)),
+                TerrainFeature terrainFeature => terrainFeature.getBoundingBox().Intersects(new Rectangle((int)tile.X * 64, (int)tile.Y * 64, 64, 64)),
                 Building building => building.occupiesTile(tile),
                 _ => false
             };
         }
 
-        /// <summary>Prüft, ob ein Möbelstück auf der Kachel platziert werden kann.</summary>
-        private static bool CanPlaceFurniture(Furniture furniture, GameLocation location, Vector2 tile, bool ignoreSelf)
-        {
-            bool oldInvisible = furniture.isTemporarilyInvisible;
-            List<SObject> hiddenObjects = [];
-            try
-            {
-                // Teppiche unter Objekte legen.
-                if (furniture.isPassable())
-                {
-                    for (int x = 0; x < furniture.getTilesWide(); x++)
-                    {
-                        for (int y = 0; y < furniture.getTilesHigh(); y++)
-                        {
-                            if (location.objects.TryGetValue(tile + new Vector2(x, y), out var obj) && !obj.isTemporarilyInvisible)
-                            {
-                                obj.isTemporarilyInvisible = true;
-                                hiddenObjects.Add(obj);
-                            }
-                        }
-                    }
-
-                    // Teppiche unter Möbel legen.
-                    if (ignoreSelf)
-                    {
-                        foreach (var other in location.furniture)
-                        {
-                            if (!other.isPassable())
-                            {
-                                other.isTemporarilyInvisible = true;
-                                hiddenObjects.Add(other);
-                            }
-                        }
-                    }
-                }
-
-                // Nicht begebare Möbel blockieren Spieler und NPCs.
-                if (!furniture.isPassable())
-                {
-                    int top = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
-                    for (int x = 0; x < furniture.getTilesWide(); x++)
-                    {
-                        for (int y = 0; y < furniture.getTilesHigh(); y++)
-                        {
-                            Vector2 t = new(tile.X + x, top + y);
-                            if (location.objects.ContainsKey(t) || location.IsTileOccupiedBy(t, CollisionMask.Characters | CollisionMask.Farmers))
-                                return false;
-                        }
-                    }
-                }
-
-                if (ignoreSelf)
-                    furniture.isTemporarilyInvisible = true;
-
-                return furniture.canBePlacedHere(location, tile);
-            }
-            finally
-            {
-                foreach (var obj in hiddenObjects)
-                    obj.isTemporarilyInvisible = false;
-                furniture.isTemporarilyInvisible = oldInvisible;
-            }
-        }
-
         private bool IsTileOccupied(GameLocation location, Vector2 tile, bool ignoreSelf)
         {
-            //bool passable = location.isTilePassable(tile);
-            //bool hasCrop = location.isCropAtTile((int)tile.X, (int)tile.Y);
             bool hoeDirt = location.isTileHoeDirt(tile);
             bool blockedBy = location.IsTileBlockedBy(tile);
-
-            if (TargetObject is Furniture furniture)
-                return !CanPlaceFurniture(furniture, location, tile, ignoreSelf);
+            if (!location.isTileOnMap(tile))
+                return true;
 
             if (blockedBy)
             {
+                if (ignoreSelf && IsOwnTile(location, tile))
+                    return false;
+
                 if (TargetObject is Crop && hoeDirt)
                     return false;
+
+                if (TargetObject is Furniture furniture)
+                {
+                    CollisionMask collision = CollisionMask.All - CollisionMask.Furniture - CollisionMask.Objects;
+                    if (!furniture.isGroundFurniture() && location.IsTileBlockedBy(tile, collision))
+                        return false;
+                    if (furniture.isPassable() && !location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.TerrainFeatures | CollisionMask.Flooring))
+                        return false;
+                }
 
                 if (TargetObject is SObject sObject)
                 {
