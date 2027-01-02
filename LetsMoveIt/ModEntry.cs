@@ -104,6 +104,8 @@ namespace LetsMoveIt
         {
             if (!Config.ModEnabled)
                 return;
+            if (Config.DisableOnEvent && Game1.eventUp)
+                return;
             if (Config.ModMenuKey.JustPressed())
             {
                 if (Game1.activeClickableMenu is ModMenu modMenu)
@@ -114,8 +116,6 @@ namespace LetsMoveIt
                 return;
             }
             if (!Context.IsPlayerFree && Game1.activeClickableMenu is not CarpenterMenu)
-                return;
-            if (Config.DisableOnEvent && Game1.eventUp)
                 return;
             if (ToggleKey())
                 return;
