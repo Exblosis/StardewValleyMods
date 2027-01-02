@@ -132,7 +132,8 @@ namespace LetsMoveIt.TargetData
                 {
                     if (sObject.isPlaceable())
                     {
-                        sObjectCopy.placementAction(location, (int)tile.X * 64, (int)tile.Y * 64, Game1.player);
+                        if (!sObjectCopy.placementAction(location, (int)tile.X * 64, (int)tile.Y * 64, Game1.player))
+                            Game1.playSound("cancel");
                     }
                     else
                     {

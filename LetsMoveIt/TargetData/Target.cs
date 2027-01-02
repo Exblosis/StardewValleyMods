@@ -4,9 +4,9 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.Locations;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
-using xTile.Tiles;
 using SObject = StardewValley.Object;
 
 namespace LetsMoveIt.TargetData
@@ -51,6 +51,10 @@ namespace LetsMoveIt.TargetData
             if (location == null)
                 throw new ArgumentNullException(nameof(location));
 
+            // Gebäude prüft buildStructure selbst (Gras und Bodenplatten sind dort erlaubt)
+            if (TargetObject is Building)
+                return false;
+
             if (BoundingBoxTile.Count > 0)
             {
                 foreach (var t in BoundingBoxTile)
@@ -86,48 +90,63 @@ namespace LetsMoveIt.TargetData
 
         private bool IsTileOccupied(GameLocation location, Vector2 tile, bool ignoreSelf)
         {
+            bool furnitureTypePlace = true;
             bool hoeDirt = location.isTileHoeDirt(tile);
             bool blockedBy = location.IsTileBlockedBy(tile);
             if (!location.isTileOnMap(tile))
                 return true;
 
-            if (blockedBy)
+            if (TargetObject is Furniture f)
             {
-                if (ignoreSelf && IsOwnTile(location, tile))
-                    return false;
-
-                if (TargetObject is Crop && hoeDirt)
-                    return false;
-
-                if (TargetObject is Furniture furniture)
+                if (location is DecoratableLocation decoratableLocation)
                 {
-                    if (!furniture.isGroundFurniture())
-                    {
-                        tile.Y = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
-                        if (!location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.Flooring | CollisionMask.Objects))
-                        {
-                            return false;
-                        }
-                    }
-                    if (furniture.isPassable() && !location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.TerrainFeatures | CollisionMask.Flooring))
-                        return false;
+                    if (!f.isGroundFurniture() != decoratableLocation.isTileOnWall((int)tile.X, (int)tile.Y))
+                        furnitureTypePlace = false;
                 }
-
-                if (TargetObject is SObject sObject)
+                if (!location.CanPlaceThisFurnitureHere(f))
                 {
-                    if (sObject.IsTapper() && location.terrainFeatures.TryGetValue(tile, out var tf) && tf is Tree)
-                    {
-                        if (location.IsTileBlockedBy(tile, CollisionMask.Objects))
-                            return true;
-                        return false;
-                    }
-                    if (!location.IsTileBlockedBy(tile, ignorePassables: CollisionMask.Flooring | CollisionMask.Furniture))
-                        return false;
+                    furnitureTypePlace = false;
                 }
-
-                return true;
             }
-            return false;
+
+            if (blockedBy && ignoreSelf && IsOwnTile(location, tile))
+                return false;
+
+            if (!furnitureTypePlace)
+                return true;
+
+            if (!blockedBy)
+                return false;
+
+            if (TargetObject is Crop && hoeDirt)
+                return false;
+
+            if (TargetObject is Furniture furniture)
+            {
+                if (!furniture.isGroundFurniture())
+                {
+                    tile.Y = furniture.GetModifiedWallTilePosition(location, (int)tile.X, (int)tile.Y);
+                    if (!location.IsTileBlockedBy(tile))
+                        return false;
+                    return true;
+                }
+                if (furniture.isPassable() && !location.IsTileBlockedBy(tile, CollisionMask.LocationSpecific | CollisionMask.TerrainFeatures | CollisionMask.Flooring))
+                    return false;
+            }
+
+            if (TargetObject is SObject sObject)
+            {
+                if (sObject.IsTapper() && location.terrainFeatures.TryGetValue(tile, out var tf) && tf is Tree)
+                {
+                    if (location.IsTileBlockedBy(tile, CollisionMask.Objects))
+                        return true;
+                    return false;
+                }
+                if (!location.IsTileBlockedBy(tile, ignorePassables: CollisionMask.Flooring | CollisionMask.Furniture))
+                    return false;
+            }
+
+            return true;
         }
     }
 }

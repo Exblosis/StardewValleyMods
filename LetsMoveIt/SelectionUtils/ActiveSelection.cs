@@ -149,9 +149,9 @@ namespace LetsMoveIt.SelectionUtils
             foreach (var key in emptyKeys)
                 MultipleTargets.Remove(key);
 
-            if (success)
+            if (success && !Config.CopyMode)
                 Mod1.PlaySound();
-            else
+            else if (!success)
                 Game1.playSound("cancel");
         }
 

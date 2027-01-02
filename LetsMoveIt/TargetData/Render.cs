@@ -102,7 +102,7 @@ namespace LetsMoveIt.TargetData
                         Vector2 drawTile = tile + new Vector2(x_offset, y_offset);
                         BoundingBoxTile.Add(drawTile);
                         int redTileIndex = 0;
-                        if (IsTileOccupied(location, drawTile, true) && !Config.OverwriteKey.IsDown())
+                        if (IsTileOccupied(location, drawTile, !Config.CopyMode) && (Config.CopyMode || !Config.OverwriteKey.IsDown()))
                             redTileIndex++;
                         spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64, y_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
                     }
@@ -111,7 +111,7 @@ namespace LetsMoveIt.TargetData
             else
             {
                 int redTileIndex = 0;
-                if (IsTileOccupied(location, tile, true) && !Config.OverwriteKey.IsDown())
+                if (IsTileOccupied(location, tile, !Config.CopyMode) && !Config.OverwriteKey.IsDown())
                     redTileIndex++;
                 spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
             }
@@ -129,7 +129,7 @@ namespace LetsMoveIt.TargetData
                     Vector2 drawTile = tile + new Vector2(x_offset, y_offset);
                     BoundingBoxTile.Add(drawTile);
                     int redTileIndex = 0;
-                    if (IsTileOccupied(location, drawTile, true) && !Config.OverwriteKey.IsDown())
+                    if (IsTileOccupied(location, drawTile, !Config.CopyMode) && !Config.OverwriteKey.IsDown())
                         redTileIndex++;
                     spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64, y_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
                 }
@@ -160,7 +160,7 @@ namespace LetsMoveIt.TargetData
                 Vector2 drawTile = tile + new Vector2(x_offset, 0);
                 BoundingBoxTile.Add(drawTile);
                 int redTileIndex = 0;
-                if (IsTileOccupied(location, drawTile, true) && !Config.OverwriteKey.IsDown())
+                if (IsTileOccupied(location, drawTile, !Config.CopyMode) && !Config.OverwriteKey.IsDown())
                     redTileIndex++;
                 spriteBatch.Draw(Game1.mouseCursors, tile.ToLocal(x_offset * 64), new Rectangle(194 + redTileIndex * 16, 388, 16, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1);
             }
@@ -267,13 +267,14 @@ namespace LetsMoveIt.TargetData
         
         private void RenderBuilding(SpriteBatch spriteBatch, Building building, GameLocation location, Vector2 tile)
         {
+            bool ignoreSelf = !Config.CopyMode && location == TargetLocation;
             for (int y = 0; y < building.tilesHigh.Value; y++)
             {
                 for (int x = 0; x < building.tilesWide.Value; x++)
                 {
                     int redTileIndex = building.getTileSheetIndexForStructurePlacementTile(x, y);
                     Vector2 buildigTiles = tile + new Vector2(x, y) - TileOffset;
-                    if (!building.occupiesTile(buildigTiles) && !Game1.currentLocation.isBuildable(buildigTiles) && !Config.OverwriteKey.IsDown())
+                    if (!(ignoreSelf && building.occupiesTile(buildigTiles)) && !Game1.currentLocation.isBuildable(buildigTiles) && !Config.OverwriteKey.IsDown())
                     {
                         redTileIndex++;
                     }
@@ -291,7 +292,7 @@ namespace LetsMoveIt.TargetData
                     int y2 = point.Y;
                     int redTileIndex = building.getTileSheetIndexForStructurePlacementTile(x2, y2);
                     Vector2 additionalTiles = tile + new Vector2(x2, y2) - TileOffset;
-                    if (!building.occupiesTile(additionalTiles, true) && !Game1.currentLocation.isBuildable(additionalTiles, onlyNeedsToBePassable2) && !Config.OverwriteKey.IsDown())
+                    if (!(ignoreSelf && building.occupiesTile(additionalTiles, true)) && !Game1.currentLocation.isBuildable(additionalTiles, onlyNeedsToBePassable2) && !Config.OverwriteKey.IsDown())
                     {
                         redTileIndex++;
                     }
