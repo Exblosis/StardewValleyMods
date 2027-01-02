@@ -103,6 +103,10 @@ namespace LetsMoveIt.TargetData
                     if (!f.isGroundFurniture() != decoratableLocation.isTileOnWall((int)tile.X, (int)tile.Y))
                         furnitureTypePlace = false;
                 }
+                else if (!f.isGroundFurniture())
+                {
+                    furnitureTypePlace = false;
+                }
                 if (!location.CanPlaceThisFurnitureHere(f))
                 {
                     furnitureTypePlace = false;
