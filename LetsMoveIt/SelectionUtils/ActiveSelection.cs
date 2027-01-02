@@ -40,7 +40,7 @@ namespace LetsMoveIt.SelectionUtils
 
         private bool SelectSingleTarget(bool withEntity, bool recordHistory)
         {
-            Point map = withEntity ? Mod1.GetGlobalMousePosition() : Point.Zero;
+            Point? map = withEntity ? Mod1.GetGlobalMousePosition() : null;
             SingleTarget = Target.Get(Location, Area.GetPosition(), map);
             if (SingleTarget?.TargetObject is null)
             {
@@ -61,7 +61,7 @@ namespace LetsMoveIt.SelectionUtils
             HashSet<object> seenObjects = [];
             foreach (Vector2 tile in Area.GetVectors())
             {
-                List<Target>? targetsOnTile = Target.GetAllTargets(Location, tile, Game1.GlobalToLocal(tile).ToPoint());
+                List<Target>? targetsOnTile = Target.GetAllTargets(Location, tile);
                 if (targetsOnTile is not null && targetsOnTile.Count > 0)
                 {
                     if (!MultipleTargets.TryGetValue(tile, out var list))
